@@ -26,6 +26,9 @@ def main():
     parser.add_argument("--eval-opponent", type=str, default="both",
                         choices=["random", "greedy", "both"],
                         help="Opponent to evaluate against during training (default: both)")
+    parser.add_argument("--train-opponent", type=str, default="self",
+                        choices=["self", "greedy"],
+                        help="Training opponent: 'self' for self-play, 'greedy' to train against GreedyAgent (default: self)")
     args = parser.parse_args()
 
     agent = DQNAgent(
@@ -46,17 +49,20 @@ def main():
         eval_games=args.eval_games,
         gamma=args.gamma,
         eval_opponent=args.eval_opponent,
+        train_opponent=args.train_opponent,
     )
 
     if args.load_path:
         agent.load(args.load_path)
         print(f"  Loaded checkpoint: {args.load_path}")
 
-    print("Starting self-play training...")
+    opponent_label = "self-play" if args.train_opponent == "self" else f"vs {args.train_opponent}"
+    print(f"Starting training ({opponent_label})...")
     print(f"  Games: {args.num_games}")
     print(f"  Hidden dim: {args.hidden_dim}")
     print(f"  Discard LR: {args.discard_lr}, Pegging LR: {args.pegging_lr}")
     print(f"  Epsilon: {args.epsilon_start} -> {args.epsilon_end} (decay={args.epsilon_decay})")
+    print(f"  Train opponent: {args.train_opponent}")
     print()
 
     trainer.train()

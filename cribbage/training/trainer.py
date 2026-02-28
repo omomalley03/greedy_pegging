@@ -6,7 +6,7 @@ from ..cards import deal
 from ..scoring import score
 from ..pegging import PeggingRound
 from ..state import encode_discard_state, encode_pegging_state
-from ..agents.base import DISCARD_COMBOS
+from ..agents.base import DISCARD_COMBOS, GreedyAgent
 from .replay_buffer import ReplayBuffer
 from .evaluate import evaluate_vs_random, evaluate_vs_greedy
 
@@ -33,6 +33,7 @@ class SelfPlayTrainer:
         pegging_buffer_size=500000,
         gamma=0.99,
         eval_opponent="both",
+        train_opponent="self",
     ):
         self.agent = agent
         self.num_games = num_games
@@ -42,6 +43,8 @@ class SelfPlayTrainer:
         self.eval_games = eval_games
         self.gamma = gamma
         self.eval_opponent = eval_opponent  # "random", "greedy", or "both"
+        self.train_opponent = train_opponent  # "self" or "greedy"
+        self.opponent = GreedyAgent() if train_opponent == "greedy" else None
 
         self.discard_buffer = ReplayBuffer(discard_buffer_size)
         self.pegging_buffer = ReplayBuffer(pegging_buffer_size)
@@ -105,8 +108,24 @@ class SelfPlayTrainer:
                 ]
                 print(" | ".join(parts))
 
+    def _get_agent_for(self, player):
+        """Return the agent that controls the given player.
+
+        In self-play both players use self.agent.
+        With a train_opponent, player 0 is the DQN and player 1 is the opponent.
+        """
+        if self.opponent is not None and player == 1:
+            return self.opponent
+        return self.agent
+
+    def _is_learning_player(self, player):
+        """Whether this player's experiences should go into the replay buffers."""
+        if self.opponent is not None:
+            return player == 0
+        return True  # self-play: both players contribute
+
     def _play_and_collect(self, game_idx):
-        """Play one full game and collect experiences for both players."""
+        """Play one full game and collect experiences for learning player(s)."""
         scores = {0: 0, 1: 0}
         dealer = game_idx % 2  # alternate starting dealer
         target = 121
@@ -129,23 +148,27 @@ class SelfPlayTrainer:
 
             for p in [0, 1]:
                 is_my_crib = (p == dealer)
-                state = encode_discard_state(hands[p], is_my_crib)
-                discard_indices = self.agent.choose_discard(hands[p], is_my_crib)
-                action_idx = DISCARD_COMBOS.index(discard_indices)
+                agent_p = self._get_agent_for(p)
+                discard_indices = agent_p.choose_discard(hands[p], is_my_crib)
 
                 discarded = [hands[p][i] for i in discard_indices]
                 kept = [hands[p][i] for i in range(6) if i not in discard_indices]
                 crib.extend(discarded)
                 kept_hands[p] = kept
 
-                discard_experiences[p] = {
-                    "state": state,
-                    "action": action_idx,
-                }
+                if self._is_learning_player(p):
+                    state = encode_discard_state(hands[p], is_my_crib)
+                    action_idx = DISCARD_COMBOS.index(discard_indices)
+                    discard_experiences[p] = {
+                        "state": state,
+                        "action": action_idx,
+                    }
 
             # Compute discard rewards after both players discard
             # Reward = hand_score + crib_sign * crib_score
             for p in [0, 1]:
+                if not self._is_learning_player(p):
+                    continue
                 hand_pts = score(kept_hands[p], upcard, crib=False)
                 crib_pts = score(crib, upcard, crib=True)
                 crib_sign = 1.0 if (p == dealer) else -1.0
@@ -168,9 +191,9 @@ class SelfPlayTrainer:
                 action_type, player = pegging.step()
 
                 if action_type == "done":
-                    # Close any pending transitions
+                    # Close any pending transitions for learning players
                     for p in [0, 1]:
-                        if pending[p] is not None:
+                        if pending[p] is not None and self._is_learning_player(p):
                             terminal_state = np.zeros(121, dtype=np.float32)
                             self.pegging_buffer.push(
                                 state=pending[p]["state"],
@@ -179,7 +202,7 @@ class SelfPlayTrainer:
                                 next_state=terminal_state,
                                 done=1.0,
                             )
-                            pending[p] = None
+                        pending[p] = None
                     # Add pegging scores to game scores
                     for p in [0, 1]:
                         scores[p] += pegging.scores[p]
@@ -196,19 +219,10 @@ class SelfPlayTrainer:
                 elif action_type == "play":
                     legal = pegging.get_legal_actions(player)
                     opp = 1 - player
+                    agent_p = self._get_agent_for(player)
 
-                    # Build pegging state
-                    peg_state = encode_pegging_state(
-                        my_remaining=pegging.remaining[player],
-                        all_played_cards=pegging.played_cards,
-                        current_sequence=pegging.current_sequence,
-                        running_total=pegging.running_total,
-                        my_score=scores[player] + pegging.scores[player],
-                        opp_score=scores[opp] + pegging.scores[opp],
-                    )
-
-                    # Get action — pass actual scores so state encoding matches replay buffer
-                    chosen_card = self.agent.choose_pegging_card(
+                    # Get action
+                    chosen_card = agent_p.choose_pegging_card(
                         pegging.remaining[player], legal, pegging,
                         my_score=scores[player] + pegging.scores[player],
                         opp_score=scores[opp] + pegging.scores[opp],
@@ -218,22 +232,31 @@ class SelfPlayTrainer:
                     # Play the card
                     points = pegging.play_card(player, chosen_card)
 
-                    # Close any pending transition for this player
-                    if pending[player] is not None:
-                        self.pegging_buffer.push(
-                            state=pending[player]["state"],
-                            action=pending[player]["action"],
-                            reward=pending[player]["reward"],
-                            next_state=peg_state,
-                            done=0.0,
+                    # Only track transitions for learning players
+                    if self._is_learning_player(player):
+                        peg_state = encode_pegging_state(
+                            my_remaining=pegging.remaining[player],
+                            all_played_cards=pegging.played_cards,
+                            current_sequence=pegging.current_sequence,
+                            running_total=pegging.running_total,
+                            my_score=scores[player] + pegging.scores[player],
+                            opp_score=scores[opp] + pegging.scores[opp],
                         )
 
-                    # Start new pending transition
-                    pending[player] = {
-                        "state": peg_state,
-                        "action": action_idx,
-                        "reward": float(points),
-                    }
+                        if pending[player] is not None:
+                            self.pegging_buffer.push(
+                                state=pending[player]["state"],
+                                action=pending[player]["action"],
+                                reward=pending[player]["reward"],
+                                next_state=peg_state,
+                                done=0.0,
+                            )
+
+                        pending[player] = {
+                            "state": peg_state,
+                            "action": action_idx,
+                            "reward": float(points),
+                        }
 
                     # Check for win during pegging
                     if scores[player] + pegging.scores[player] >= target:
