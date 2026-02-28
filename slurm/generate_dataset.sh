@@ -1,0 +1,31 @@
+#!/bin/bash
+#SBATCH -J crib-gendata
+#SBATCH -A MLMI-omo26-SL2-GPU
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --gres=gpu:1
+#SBATCH --time=02:00:00
+#SBATCH --mail-type=NONE
+#SBATCH -p ampere
+
+. /etc/profile.d/modules.sh
+module purge
+module load rhel8/default-amp
+
+CONDA_BASE=/rds/project/rds-xyBFuSj0hm0/MLMI2.M2025/miniconda3
+source "$CONDA_BASE/bin/activate" cribbage
+
+cd "$SLURM_SUBMIT_DIR"
+mkdir -p logs
+
+echo "JobID: $SLURM_JOB_ID"
+echo "Time: $(date)"
+echo "Node: $(hostname)"
+echo "Directory: $(pwd)"
+echo ""
+
+python -u generate_dataset.py \
+    --num-hands 500000 \
+    --output discard_dataset.npz \
+    --debug-samples 5 \
+    2>&1 | tee logs/generate_dataset.$SLURM_JOB_ID.log

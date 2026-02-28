@@ -50,6 +50,7 @@ def main():
         gamma=args.gamma,
         eval_opponent=args.eval_opponent,
         train_opponent=args.train_opponent,
+        save_path=args.save_path,
     )
 
     if args.load_path:

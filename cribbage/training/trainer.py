@@ -34,6 +34,7 @@ class SelfPlayTrainer:
         gamma=0.99,
         eval_opponent="both",
         train_opponent="self",
+        save_path=None,
     ):
         self.agent = agent
         self.num_games = num_games
@@ -44,6 +45,7 @@ class SelfPlayTrainer:
         self.gamma = gamma
         self.eval_opponent = eval_opponent  # "random", "greedy", or "both"
         self.train_opponent = train_opponent  # "self" or "greedy"
+        self.save_path = save_path
         self.opponent = GreedyAgent() if train_opponent == "greedy" else None
 
         self.discard_buffer = ReplayBuffer(discard_buffer_size)
@@ -107,6 +109,10 @@ class SelfPlayTrainer:
                     f"Buf(d/p): {len(self.discard_buffer)}/{len(self.pegging_buffer)}",
                 ]
                 print(" | ".join(parts))
+
+                # Periodic checkpoint
+                if self.save_path:
+                    self.agent.save(self.save_path)
 
     def _get_agent_for(self, player):
         """Return the agent that controls the given player.
