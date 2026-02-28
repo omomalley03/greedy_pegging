@@ -1,0 +1,21 @@
+# Trained models and checkpoints
+*.pt
+*.pth
+*.ckpt
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+cribbage.ipynb
+
+# macOS
+.DS_Store
+
+
