@@ -15,7 +15,11 @@ venv/
 .ipynb_checkpoints/
 cribbage.ipynb
 
+# Datasets
+*.npz
+
+# Logs
+logs/
+
 # macOS
 .DS_Store
-
-
