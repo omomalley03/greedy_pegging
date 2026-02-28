@@ -1,0 +1,147 @@
+Cribbage Observer
+Agent: RandomAgent
+Games: 2, Hands logged per game: 2
+
+==================================================
+=== GAME 1 ===
+==================================================
+
+--- Hand 1 (P0 dealing) ---
+Scores before: P0=0, P1=0
+P0 dealt:  3S  3H  8H  10H  8C  6D
+P1 dealt:  10S  4H  AC  5D  7D  10D
+
+Discards:
+  P0 (my crib ) → kept: 3S  3H  10H  6D  | discarded: 8H  8C
+  P1 (opp crib) → kept: 10S  5D  7D  10D  | discarded: 4H  AC
+  Crib: 8H  8C  4H  AC
+
+Upcard: 9D
+
+Pegging:
+  P1: 10D  | total=10 |  0
+  P0: 10H  | total=20 | +2  (pair)
+  P1: 5D   | total=25 |  0
+  P0: 6D   | total=31 | +2  (thirty-one)
+  -- reset (31) --
+  P1: 7D   | total= 7 |  0
+  P0: 3H   | total=10 |  0
+  P1: 10S  | total=20 |  0
+  P0: 3S   | total=23 |  0
+  Pegging totals: P0=+5, P1=+0
+
+Scoring:
+  P1 hand  [10S  5D  7D  10D] + 9D : 6 pts
+  P0 hand  [3S  3H  10H  6D] + 9D : 6 pts
+  P0 crib  [8H  8C  4H  AC] + 9D : 2 pts
+
+Scores after hand 1: P0=13, P1=6
+
+--- Hand 2 (P1 dealing) ---
+Scores before: P0=13, P1=6
+P0 dealt:  2S  QS  JH  2C  8D  KD
+P1 dealt:  3S  7S  7H  8C  5D  6D
+
+Discards:
+  P0 (opp crib) → kept: 2S  2C  8D  KD  | discarded: QS  JH
+  P1 (my crib ) → kept: 3S  7S  7H  5D  | discarded: 8C  6D
+  Crib: QS  JH  8C  6D
+
+Upcard: 9C
+
+Pegging:
+  P0: KD   | total=10 |  0
+  P1: 7H   | total=17 |  0
+  P0: 8D   | total=25 |  0
+  P1: 3S   | total=28 |  0
+  P0: 2S   | total=30 |  0
+  P1: GO
+  P0: +1  (last card / go)
+  P1: 7S   | total= 7 |  0
+  P0: 2C   | total= 9 |  0
+  P1: 5D   | total=14 |  0
+  Pegging totals: P0=+1, P1=+1
+
+Scoring:
+  P0 hand  [2S  2C  8D  KD] + 9C : 2 pts
+  P1 hand  [3S  7S  7H  5D] + 9C : 6 pts
+  P1 crib  [QS  JH  8C  6D] + 9C : 2 pts
+
+Scores after hand 2: P0=16, P1=15
+
+[Hands 3+ played silently]
+Final scores: P0=126, P1=97
+*** P0 WINS ***
+
+==================================================
+=== GAME 2 ===
+==================================================
+
+--- Hand 1 (P0 dealing) ---
+Scores before: P0=0, P1=0
+P0 dealt:  10S  8H  9H  6C  AD  QD
+P1 dealt:  7S  10C  QC  6D  9D  JD
+
+Discards:
+  P0 (my crib ) → kept: 10S  9H  AD  QD  | discarded: 8H  6C
+  P1 (opp crib) → kept: 7S  10C  QC  JD  | discarded: 6D  9D
+  Crib: 8H  6C  6D  9D
+
+Upcard: AH
+
+Pegging:
+  P1: 10C  | total=10 |  0
+  P0: 10S  | total=20 | +2  (pair)
+  P1: JD   | total=30 |  0
+  P0: AD   | total=31 | +2  (thirty-one)
+  -- reset (31) --
+  P1: 7S   | total= 7 |  0
+  P0: QD   | total=17 |  0
+  P1: QC   | total=27 | +2  (pair)
+  P0: GO
+  P1: +1  (last card / go)
+  P0: 9H   | total= 9 |  0
+  Pegging totals: P0=+5, P1=+3
+
+Scoring:
+  P1 hand  [7S  10C  QC  JD] + AH : 3 pts
+  P0 hand  [10S  9H  AD  QD] + AH : 2 pts
+  P0 crib  [8H  6C  6D  9D] + AH : 10 pts
+
+Scores after hand 1: P0=17, P1=6
+
+--- Hand 2 (P1 dealing) ---
+Scores before: P0=17, P1=6
+P0 dealt:  6S  7H  3C  5C  10C  4D
+P1 dealt:  8S  AC  2D  6D  10D  KD
+
+Discards:
+  P0 (opp crib) → kept: 6S  7H  5C  4D  | discarded: 3C  10C
+  P1 (my crib ) → kept: 8S  AC  2D  KD  | discarded: 6D  10D
+  Crib: 3C  10C  6D  10D
+
+Upcard: AS
+
+Pegging:
+  P0: 6S   | total= 6 |  0
+  P1: AC   | total= 7 |  0
+  P0: 4D   | total=11 |  0
+  P1: 8S   | total=19 |  0
+  P0: 7H   | total=26 |  0
+  P1: 2D   | total=28 |  0
+  P0: GO
+  P1: +1  (last card / go)
+  P0: 5C   | total= 5 |  0
+  P1: KD   | total=15 | +2  (fifteen)
+  Pegging totals: P0=+0, P1=+4
+
+Scoring:
+  P0 hand  [6S  7H  5C  4D] + AS : 6 pts
+  P1 hand  [8S  AC  2D  KD] + AS : 2 pts
+  P1 crib  [3C  10C  6D  10D] + AS : 2 pts
+
+Scores after hand 2: P0=23, P1=14
+
+[Hands 3+ played silently]
+Final scores: P0=120, P1=124
+*** P1 WINS ***

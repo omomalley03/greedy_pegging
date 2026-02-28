@@ -8,7 +8,7 @@ from ..pegging import PeggingRound
 from ..state import encode_discard_state, encode_pegging_state
 from ..agents.base import DISCARD_COMBOS
 from .replay_buffer import ReplayBuffer
-from .evaluate import evaluate_vs_random
+from .evaluate import evaluate_vs_random, evaluate_vs_greedy
 
 
 class SelfPlayTrainer:
@@ -32,6 +32,7 @@ class SelfPlayTrainer:
         discard_buffer_size=200000,
         pegging_buffer_size=500000,
         gamma=0.99,
+        eval_opponent="both",
     ):
         self.agent = agent
         self.num_games = num_games
@@ -40,6 +41,7 @@ class SelfPlayTrainer:
         self.eval_freq = eval_freq
         self.eval_games = eval_games
         self.gamma = gamma
+        self.eval_opponent = eval_opponent  # "random", "greedy", or "both"
 
         self.discard_buffer = ReplayBuffer(discard_buffer_size)
         self.pegging_buffer = ReplayBuffer(pegging_buffer_size)
@@ -47,7 +49,8 @@ class SelfPlayTrainer:
         self.history = {
             "discard_loss": [],
             "pegging_loss": [],
-            "win_rate": [],
+            "win_rate_random": [],
+            "win_rate_greedy": [],
             "avg_score_diff": [],
         }
 
@@ -75,19 +78,32 @@ class SelfPlayTrainer:
             # Evaluate
             if game_idx % self.eval_freq == 0:
                 self.agent.training = False
-                results = evaluate_vs_random(self.agent, self.eval_games)
+                r_rand = evaluate_vs_random(self.agent, self.eval_games) \
+                    if self.eval_opponent in ("random", "both") else None
+                r_grdy = evaluate_vs_greedy(self.agent, self.eval_games) \
+                    if self.eval_opponent in ("greedy", "both") else None
                 self.agent.training = True
-                self.history["win_rate"].append(results["win_rate"])
-                self.history["avg_score_diff"].append(results["avg_score_diff"])
+
+                if r_rand is not None:
+                    self.history["win_rate_random"].append(r_rand["win_rate"])
+                    self.history["avg_score_diff"].append(r_rand["avg_score_diff"])
+                if r_grdy is not None:
+                    self.history["win_rate_greedy"].append(r_grdy["win_rate"])
+
                 eps_d = self.agent._epsilon(self.agent.discard_steps)
                 eps_p = self.agent._epsilon(self.agent.pegging_steps)
-                print(
-                    f"Game {game_idx:>6d} | "
-                    f"Win rate: {results['win_rate']:.3f} | "
-                    f"Score diff: {results['avg_score_diff']:+.1f} | "
-                    f"Eps(d/p): {eps_d:.3f}/{eps_p:.3f} | "
-                    f"Buf(d/p): {len(self.discard_buffer)}/{len(self.pegging_buffer)}"
-                )
+                parts = [f"Game {game_idx:>6d}"]
+                if r_rand is not None:
+                    parts.append(f"vs Random: {r_rand['win_rate']:.3f}")
+                if r_grdy is not None:
+                    parts.append(f"vs Greedy: {r_grdy['win_rate']:.3f}")
+                ref = r_rand or r_grdy
+                parts += [
+                    f"Score diff: {ref['avg_score_diff']:+.1f}",
+                    f"Eps(d/p): {eps_d:.3f}/{eps_p:.3f}",
+                    f"Buf(d/p): {len(self.discard_buffer)}/{len(self.pegging_buffer)}",
+                ]
+                print(" | ".join(parts))
 
     def _play_and_collect(self, game_idx):
         """Play one full game and collect experiences for both players."""

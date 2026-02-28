@@ -21,6 +21,11 @@ def main():
     parser.add_argument("--eval-games", type=int, default=500)
     parser.add_argument("--gamma", type=float, default=0.99)
     parser.add_argument("--save-path", type=str, default="cribbage_dqn.pt")
+    parser.add_argument("--load-path", type=str, default=None,
+                        help="Checkpoint to resume from (epsilon continues from saved step count)")
+    parser.add_argument("--eval-opponent", type=str, default="both",
+                        choices=["random", "greedy", "both"],
+                        help="Opponent to evaluate against during training (default: both)")
     args = parser.parse_args()
 
     agent = DQNAgent(
@@ -40,7 +45,12 @@ def main():
         eval_freq=args.eval_freq,
         eval_games=args.eval_games,
         gamma=args.gamma,
+        eval_opponent=args.eval_opponent,
     )
+
+    if args.load_path:
+        agent.load(args.load_path)
+        print(f"  Loaded checkpoint: {args.load_path}")
 
     print("Starting self-play training...")
     print(f"  Games: {args.num_games}")
@@ -56,13 +66,15 @@ def main():
 
     # Final evaluation
     agent.training = False
-    from cribbage.training.evaluate import evaluate_vs_random
+    from cribbage.training.evaluate import evaluate_vs_random, evaluate_vs_greedy
 
-    print("\nFinal evaluation (1000 games vs random):")
-    results = evaluate_vs_random(agent, num_games=1000)
-    print(f"  Win rate: {results['win_rate']:.3f}")
-    print(f"  Avg score diff: {results['avg_score_diff']:+.1f}")
-    print(f"  Avg hands/game: {results['avg_hands_per_game']:.1f}")
+    print("\nFinal evaluation (1000 games each):")
+    if args.eval_opponent in ("random", "both"):
+        r = evaluate_vs_random(agent, num_games=1000)
+        print(f"  vs Random — win rate: {r['win_rate']:.3f}  score diff: {r['avg_score_diff']:+.1f}  hands/game: {r['avg_hands_per_game']:.1f}")
+    if args.eval_opponent in ("greedy", "both"):
+        r = evaluate_vs_greedy(agent, num_games=1000)
+        print(f"  vs Greedy — win rate: {r['win_rate']:.3f}  score diff: {r['avg_score_diff']:+.1f}  hands/game: {r['avg_hands_per_game']:.1f}")
 
 
 if __name__ == "__main__":

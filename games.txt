@@ -1,0 +1,176 @@
+Cribbage Observer
+Agent: DQN (cribbage_dqn.pt)
+Games: 1, Hands logged per game: 4
+
+==================================================
+=== GAME 1 ===
+==================================================
+
+--- Hand 1 (P0 dealing) ---
+Scores before: P0=0, P1=0
+P0 dealt:  2S  6H  QH  9C  AD  5D
+P1 dealt:  4S  7S  3C  JC  4D  10D
+
+Discards:
+  P0 (my crib ) Q-values (top 3):
+    #1 keep 6H  QH  AD  5D  Q=+8.41 ←
+    #2 keep 2S  6H  9C  AD  Q=+8.29
+    #3 keep 2S  6H  QH  AD  Q=+8.27
+  P0 (my crib ) → kept: 6H  QH  AD  5D  | discarded: 2S  9C
+  P1 (opp crib) Q-values (top 3):
+    #1 keep 4S  7S  JC  4D  Q=+0.28 ←
+    #2 keep 4S  3C  JC  4D  Q=+0.27
+    #3 keep 4S  7S  3C  4D  Q=-0.09
+  P1 (opp crib) → kept: 4S  7S  JC  4D  | discarded: 3C  10D
+  Crib: 2S  9C  3C  10D
+
+Upcard: 9H
+
+Pegging:
+  P1: 4S   | total= 4 |  0
+  P0: QH   | total=14 |  0
+  P1: JC   | total=24 |  0
+  P0: AD   | total=25 |  0
+  P1: 4D   | total=29 |  0
+  P0: GO
+  P1: +1  (last card / go)
+  P0: 5D   | total= 5 |  0
+  P1: 7S   | total=12 |  0
+  P0: 6H   | total=18 | +3  (run of 3)
+  Pegging totals: P0=+4, P1=+1
+
+Scoring:
+  P1 hand  [4S  7S  JC  4D] + 9H : 4 pts
+  P0 hand  [6H  QH  AD  5D] + 9H : 6 pts
+  P0 crib  [2S  9C  3C  10D] + 9H : 4 pts
+
+Scores after hand 1: P0=14, P1=5
+
+--- Hand 2 (P1 dealing) ---
+Scores before: P0=14, P1=5
+P0 dealt:  7S  9H  5C  AD  10D  QD
+P1 dealt:  9S  7H  8H  9C  QC  4D
+
+Discards:
+  P0 (opp crib) Q-values (top 3):
+    #1 keep 5C  AD  10D  QD  Q=+0.12 ←
+    #2 keep 9H  5C  AD  10D  Q=+0.01
+    #3 keep 7S  9H  AD  10D  Q=-0.06
+  P0 (opp crib) → kept: 5C  AD  10D  QD  | discarded: 7S  9H
+  P1 (my crib ) Q-values (top 3):
+    #1 keep 9S  7H  8H  9C  Q=+13.81 ←
+    #2 keep 9S  7H  8H  4D  Q=+10.78
+    #3 keep 9S  7H  8H  QC  Q=+10.27
+  P1 (my crib ) → kept: 9S  7H  8H  9C  | discarded: QC  4D
+  Crib: 7S  9H  QC  4D
+
+Upcard: 9D
+
+Pegging:
+  P0: AD   | total= 1 |  0
+  P1: 9C   | total=10 |  0
+  P0: 10D  | total=20 |  0
+  P1: 8H   | total=28 | +3  (run of 3)
+  P0: GO
+  P1: +1  (last card / go)
+  P0: 5C   | total= 5 |  0
+  P1: 7H   | total=12 |  0
+  P0: QD   | total=22 |  0
+  P1: 9S   | total=31 | +2  (thirty-one)
+  -- reset (31) --
+  Pegging totals: P0=+0, P1=+6
+
+Scoring:
+  P0 hand  [5C  AD  10D  QD] + 9D : 6 pts
+  P1 hand  [9S  7H  8H  9C] + 9D : 17 pts
+  P1 crib  [7S  9H  QC  4D] + 9D : 2 pts
+
+Scores after hand 2: P0=20, P1=30
+
+--- Hand 3 (P0 dealing) ---
+Scores before: P0=20, P1=30
+P0 dealt:  AH  4H  JH  9C  10C  JD
+P1 dealt:  5S  JS  QH  KH  4C  7C
+Nibs! Upcard is a Jack — P0 +2
+
+Discards:
+  P0 (my crib ) Q-values (top 3):
+    #1 keep JH  9C  10C  JD  Q=+11.18 ←
+    #2 keep AH  4H  JH  10C  Q=+10.36
+    #3 keep AH  JH  10C  JD  Q=+10.21
+  P0 (my crib ) → kept: JH  9C  10C  JD  | discarded: AH  4H
+  P1 (opp crib) Q-values (top 3):
+    #1 keep 5S  JS  4C  7C  Q=+2.83 ←
+    #2 keep 5S  JS  QH  KH  Q=+2.79
+    #3 keep 5S  JS  KH  7C  Q=+1.28
+  P1 (opp crib) → kept: 5S  JS  4C  7C  | discarded: QH  KH
+  Crib: AH  4H  QH  KH
+
+Upcard: JC
+
+Pegging:
+  P1: 5S   | total= 5 |  0
+  P0: JD   | total=15 | +2  (fifteen)
+  P1: 4C   | total=19 |  0
+  P0: JH   | total=29 |  0
+  P1: GO
+  P0: +1  (last card / go)
+  P1: 7C   | total= 7 |  0
+  P0: 10C  | total=17 |  0
+  P1: JS   | total=27 |  0
+  P0: GO
+  P1: +1  (last card / go)
+  P0: 9C   | total= 9 |  0
+  Pegging totals: P0=+4, P1=+1
+
+Scoring:
+  P1 hand  [5S  JS  4C  7C] + JC : 6 pts
+  P0 hand  [JH  9C  10C  JD] + JC : 15 pts
+  P0 crib  [AH  4H  QH  KH] + JC : 9 pts
+
+Scores after hand 3: P0=50, P1=37
+
+--- Hand 4 (P1 dealing) ---
+Scores before: P0=50, P1=37
+P0 dealt:  3S  KS  AH  2H  QH  2D
+P1 dealt:  QS  7H  JC  6D  7D  8D
+Nibs! Upcard is a Jack — P1 +2
+
+Discards:
+  P0 (opp crib) Q-values (top 3):
+    #1 keep 3S  KS  AH  2H  Q=+3.27 ←
+    #2 keep 3S  AH  2H  QH  Q=+3.07
+    #3 keep 3S  KS  QH  2D  Q=+2.74
+  P0 (opp crib) → kept: 3S  KS  AH  2H  | discarded: QH  2D
+  P1 (my crib ) Q-values (top 3):
+    #1 keep JC  6D  7D  8D  Q=+11.75 ←
+    #2 keep QS  6D  7D  8D  Q=+11.63
+    #3 keep 7H  JC  6D  7D  Q=+11.63
+  P1 (my crib ) → kept: JC  6D  7D  8D  | discarded: QS  7H
+  Crib: QH  2D  QS  7H
+
+Upcard: JS
+
+Pegging:
+  P0: KS   | total=10 |  0
+  P1: 6D   | total=16 |  0
+  P0: AH   | total=17 |  0
+  P1: JC   | total=27 |  0
+  P0: 2H   | total=29 |  0
+  P1: GO
+  P0: +1  (last card / go)
+  P1: 7D   | total= 7 |  0
+  P0: 3S   | total=10 |  0
+  P1: 8D   | total=18 |  0
+  Pegging totals: P0=+1, P1=+1
+
+Scoring:
+  P0 hand  [3S  KS  AH  2H] + JS : 7 pts
+  P1 hand  [JC  6D  7D  8D] + JS : 7 pts
+  P1 crib  [QH  2D  QS  7H] + JS : 2 pts
+
+Scores after hand 4: P0=58, P1=49
+
+[Hands 5+ played silently]
+Final scores: P0=115, P1=121
+*** P1 WINS ***

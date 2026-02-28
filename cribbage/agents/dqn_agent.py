@@ -110,6 +110,16 @@ class DQNAgent(BaseAgent):
 
         return remaining_hand[action_idx]
 
+    def discard_qvalues(self, hand, is_my_crib):
+        """Return all 15 discard options sorted by Q-value descending.
+
+        Returns: list of (combo_indices, q_value) tuples
+        """
+        state = encode_discard_state(hand, is_my_crib)
+        with torch.no_grad():
+            q = self.discard_q(torch.FloatTensor(state))
+        return sorted(enumerate(q.tolist()), key=lambda x: -x[1])
+
     def sync_target_networks(self):
         """Copy Q-network weights to target networks."""
         self.discard_target.load_state_dict(self.discard_q.state_dict())
